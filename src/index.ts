@@ -12,7 +12,7 @@ export const inject = ['http']
 export const BASE_URL = 'https://api.datacircle.dev/v1'
 
 /** This package's version, sent in each call's User-Agent. */
-export const VERSION = '1.0.0'
+export const VERSION = '1.0.1'
 
 export interface Config {
   limit: number
@@ -26,14 +26,16 @@ export const Config: Schema<Config> = Schema.object({
     .description("The API's address. Change it only to call a copy of the API."),
 })
 
-export const usage = `Find the best GTM APIs. We benchmark all the GTM APIs and we put the results on our website, https://datacircle.dev
+export const usage = `Find the best GTM APIs. We benchmark all the GTM APIs and we put the results on our website.
+
+Our website: https://datacircle.dev
 
 The commands call Datacircle's open API, https://api.datacircle.dev/v1. You need no key and no account.
 
-- datacircle.apis email: the GTM APIs whose name holds your words
-- datacircle.best email-finder: who is best for one API
-- datacircle.plans bright data: the plans of a provider, on every API (-a email-finder for one API, -s price for the cheapest first)
-- datacircle.provider Bright Data: where a provider ranks on each API`
+- datacircle.apis email: the GTM APIs with your words in the name
+- datacircle.best email-finder: the best plans for one API
+- datacircle.plans getprospect: the plans of a provider on every API. Add -a email-finder to see one API. Add -s price to list the cheapest plans first.
+- datacircle.provider Bright Data: the rank of a provider on each API`
 
 /** An answer of 4xx or a network fault: its words are the reply. */
 export class DatacircleError extends Error {
@@ -64,6 +66,11 @@ export function dollars(perThousand: unknown): string | undefined {
     ? perThousand.toFixed(2).replace(/\.00$/, '')
     : String(Number(perThousand.toPrecision(2)))
   return `$${shown} per 1,000`
+}
+
+/** A plan's name and the call of the provider's API the plan prices, as one provider's plans of one API differ by their call. */
+function named(plan: Answer): string {
+  return plan.call ? `${plan.plan} (${plan.call})` : String(plan.plan)
 }
 
 /** A plan's score and price, the parts the API gives. */
@@ -200,7 +207,7 @@ export function apply(ctx: Context, config: Config) {
         }
         const lines = [`Who is best for ${answer.api} (${answer.slug}), of ${count(answer.total)} plans:`]
         for (const plan of answer.plans ?? []) {
-          lines.push(`${plan.rank ?? '-'}. ${plan.provider}, ${plan.plan}: ${worth(plan)}`)
+          lines.push(`${plan.rank ?? '-'}. ${plan.provider}, ${named(plan)}: ${worth(plan)}`)
         }
         lines.push(answer.bestPage ?? answer.sheetPage)
         return reply(lines)
@@ -228,7 +235,7 @@ export function apply(ctx: Context, config: Config) {
         const lines = [`${count(answer.total)} plans match. The first ${plans.length}:`]
         for (const plan of plans) {
           const rank = typeof plan.rank === 'number' ? ` #${plan.rank}` : ''
-          lines.push(`${plan.provider}, ${plan.plan}, on ${plan.api}${rank}: ${worth(plan)}`)
+          lines.push(`${plan.provider}, ${named(plan)}, on ${plan.api}${rank}: ${worth(plan)}`)
         }
         lines.push('https://datacircle.dev')
         return reply(lines)
@@ -268,7 +275,7 @@ export function apply(ctx: Context, config: Config) {
           const plans: Answer[] = api.plans ?? []
           const best = plans.filter((plan) => typeof plan.rank === 'number').sort((a, b) => a.rank - b.rank)[0] ?? plans[0]
           const where = typeof api.rank === 'number' ? `#${api.rank} on ${api.api}` : `On ${api.api}, no rank yet`
-          lines.push(best ? `${where}: ${best.plan}, ${worth(best)}` : where)
+          lines.push(best ? `${where}: ${named(best)}, ${worth(best)}` : where)
         }
         lines.push(`Its plans: datacircle.plans ${answer.provider}`)
         return reply(lines)

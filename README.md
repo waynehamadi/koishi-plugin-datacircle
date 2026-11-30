@@ -4,30 +4,30 @@ Find the best GTM APIs. We benchmark all the GTM APIs and we put the results on 
 
 Our website: https://datacircle.dev
 
-This [Koishi](https://koishi.chat) plugin gives your bot four commands that call Datacircle's open API, https://api.datacircle.dev/v1. You need no key and no account.
+This [Koishi](https://koishi.chat) plugin gives your bot four commands. The commands call Datacircle's open API, https://api.datacircle.dev/v1. You need no key and no account.
 
-| Command | What the command gives | Call |
+| Command | Gives | Call |
 | --- | --- | --- |
-| `datacircle.apis [words]` | The GTM APIs on Datacircle, or the APIs whose name holds your words. Each API comes with its slug and best plan | `GET /apis` |
-| `datacircle.best <api>` | Who is best for one API: its plans by score out of 100, best first, each with its price per 1,000 | `GET /apis/{slug}/best` |
-| `datacircle.plans [words]` | The plans whose provider's or plan's name holds your words, on every API or on one API | `GET /plans` |
-| `datacircle.provider <name>` | Where a provider ranks on each API, its best ranks first | `GET /providers/{slug}` |
+| `datacircle.apis [words]` | The GTM APIs on Datacircle, or the APIs with your words in the name. Each API comes with a slug and the best plan | `GET /apis` |
+| `datacircle.best <api>` | The best plans for one API, by score out of 100. Each plan shows a price per 1,000 and the call of the provider's API | `GET /apis/{slug}/best` |
+| `datacircle.plans [words]` | Plans with your words in the plan name or provider name. Search one API or every API | `GET /plans` |
+| `datacircle.provider <name>` | The provider's rank on each API, the best rank first | `GET /providers/{slug}` |
 
 ## Install
 
-In your Koishi console, open the **Market** page, search for `datacircle` and install the plugin. Then enable it on the **Plugins** page.
+In your Koishi console, open the **Market** page and search for `datacircle`. Install the plugin. Then turn the plugin on in the **Plugins** page.
 
-Or run this in your Koishi app's folder:
+Or run this in the folder of your Koishi app:
 
 ```bash
 npm install @datacircle/koishi-plugin-datacircle
 ```
 
-The plugin works with Koishi 4.18 and later. It uses Koishi's `http` service, which every Koishi app has.
+The plugin works with Koishi 4.18 and later. The plugin uses Koishi's `http` service. Every Koishi app has the `http` service.
 
-## Use it
+## Use
 
-Send a command to your bot on any chat platform it runs on:
+Send a command to your bot in your chat app:
 
 ```text
 datacircle.best email-finder
@@ -37,39 +37,39 @@ The bot answers:
 
 ```text
 Who is best for Employee email (email-finder), of 5,456 plans:
-1. GetProspect, Growth 50k: 84.1/100, $7.98 per 1,000
-2. GetProspect, Growth 20k: 82.2/100, $9.95 per 1,000
-3. WizLeads, Cartel: 78.2/100, $4.49 per 1,000
-4. DataForB2B, Growth: 78.1/100, $0.10 per 1,000
-5. WizLeads, Kingpin: 78.1/100, $4.99 per 1,000
+1. GetProspect, Growth 50k (Email Finder): 84.1/100, $7.98 per 1,000
+2. GetProspect, Growth 20k (Email Finder): 82.2/100, $9.95 per 1,000
+3. WizLeads, Cartel (Find Work Email): 78.2/100, $4.49 per 1,000
+4. DataForB2B, Growth (Enrich Profile, work email): 78.1/100, $0.10 per 1,000
+5. WizLeads, Kingpin (Find Work Email): 78.1/100, $4.99 per 1,000
 https://datacircle.dev/best-email-finder-api
 ```
 
 More examples:
 
-- `datacircle.apis linkedin` lists the APIs whose name holds "linkedin".
-- `datacircle.best Employee email` works too. The plugin finds the API by its name.
-- `datacircle.plans -a email-finder -s price bright data` gives Bright Data's plans on one API, the cheapest first. Put the options before the words.
-- `datacircle.provider Bright Data` gives Bright Data's best ranks.
+- `datacircle.apis linkedin` lists the APIs with "linkedin" in the name.
+- `datacircle.best Employee email` gives the same answer as `datacircle.best email-finder`. The plugin finds the API by name.
+- `datacircle.plans -a email-finder -s price getprospect` gives the GetProspect plans on the email-finder API, cheapest first. Put the options before the provider name.
+- `datacircle.provider Bright Data` gives the rank of Bright Data on each API.
 
-Each command takes `-l <n>` for how many lines to give. `datacircle -h` shows every command.
+Add `-l <n>` to any command to get n lines. `datacircle -h` shows every command.
 
 ## Settings
 
-| Setting | Default | What it does |
+| Setting | Default | Use |
 | --- | --- | --- |
-| `limit` | `5` | How many lines a reply gives when the user sends no `-l` |
-| `endpoint` | `https://api.datacircle.dev/v1` | The API's address |
+| `limit` | `5` | Lines per reply without `-l` |
+| `endpoint` | `https://api.datacircle.dev/v1` | The address of the API |
 
 ## Network
 
-Each command makes one or two HTTPS GET requests to https://api.datacircle.dev/v1 through Koishi's `http` service, so your proxy settings apply. A request holds only the command's own words: no user ID and nothing else from your chats. The API takes up to 60 calls a minute from one IP address. When the API asks the plugin to wait a few seconds, the plugin waits once. When the wait is longer, the bot says when to try again. The plugin stores nothing.
+Each command makes one or two HTTPS GET requests to https://api.datacircle.dev/v1 through Koishi's `http` service. Your proxy settings apply to these requests. A request holds the words of the command and nothing more. No user ID and nothing else from your chats goes in a request. The API takes up to 60 calls a minute from one IP address. The API can ask the plugin to wait. For a wait of a few seconds, the plugin waits and tries once more. For a longer wait, the plugin tells the user the number of seconds to wait. The plugin stores nothing.
 
 ## Links
 
 - Datacircle: https://datacircle.dev
 - The API: https://datacircle.dev/api
-- The API's spec: https://api.datacircle.dev/v1/openapi.json
-- What each field means: https://datacircle.dev/fields
+- The spec of the API: https://api.datacircle.dev/v1/openapi.json
+- The meaning of each field: https://datacircle.dev/fields
 
 MIT license.

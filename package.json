@@ -1,6 +1,6 @@
 {
   "name": "@datacircle/koishi-plugin-datacircle",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Find the best GTM APIs. Commands that list every API, see who is best for each, search every plan and see where a provider ranks, on Datacircle's open API. No key needed.",
   "keywords": [
     "chatbot",

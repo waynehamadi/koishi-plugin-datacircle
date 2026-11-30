@@ -37,7 +37,7 @@ const server = http.createServer((req, res) => {
     return send(200, APIS)
   }
   if (path === '/apis/email-finder/best') {
-    const plans = [plan(1, 'GetProspect', 'Growth 50k', 84.1, 7.98), plan(2, 'A&B <Data>', 'Pro', 80, 0.0045), plan(3, 'Zero', 'Free', null, 0)]
+    const plans = [{ ...plan(1, 'GetProspect', 'Growth 50k', 84.1, 7.98), call: 'Email Finder' }, plan(2, 'A&B <Data>', 'Pro', 80, 0.0045), plan(3, 'Zero', 'Free', null, 0)]
     return send(200, { api: 'Employee email', slug: 'email-finder', bestPage: 'https://datacircle.dev/best-email-finder-api', total: 5456, plans: plans.slice(0, Number(url.searchParams.get('limit') || 10)) })
   }
   if (path.startsWith('/apis/')) return send(404, { error: `no API has the slug ${path.split('/')[2]}`, slugs: APIS.map((a) => a.slug) })
@@ -95,7 +95,7 @@ async function main() {
   assert.match(out, /No API's name holds "brightdata"\. To see a provider: datacircle\.provider brightdata/)
 
   out = await ask('datacircle.best email-finder')
-  assert.match(out, /^Who is best for Employee email \(email-finder\), of 5,456 plans:\n1\. GetProspect, Growth 50k: 84\.1\/100, \$7\.98 per 1,000\n2\. A&B <Data>, Pro: 80\/100, \$0\.0045 per 1,000\n3\. Zero, Free: no score yet, \$0 per 1,000\nhttps:\/\/datacircle\.dev\/best-email-finder-api$/)
+  assert.match(out, /^Who is best for Employee email \(email-finder\), of 5,456 plans:\n1\. GetProspect, Growth 50k \(Email Finder\): 84\.1\/100, \$7\.98 per 1,000\n2\. A&B <Data>, Pro: 80\/100, \$0\.0045 per 1,000\n3\. Zero, Free: no score yet, \$0 per 1,000\nhttps:\/\/datacircle\.dev\/best-email-finder-api$/)
   assert.equal(seen.at(-1).query.limit, '5')
 
   out = await ask('datacircle.best Employee email')
